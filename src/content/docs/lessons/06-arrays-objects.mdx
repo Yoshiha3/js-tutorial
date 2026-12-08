@@ -1,0 +1,137 @@
+---
+title: 6. 配列とオブジェクト
+description: 複数のデータをまとめて扱う「配列」と、項目ごとに名前をつけて整理する「オブジェクト」を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const arrBasicJs = `// 0番・1番・2番…と順番に並んだ「番号つきロッカー」
+const lockers = ["体育着", "ノート", "うわばき"];
+
+// 先頭のロッカーは 0 番目から数える
+console.log("0番ロッカー:", lockers[0]);
+console.log("1番ロッカー:", lockers[1]);
+
+// .length で配列の長さ（要素数）がわかる
+console.log("配列の長さ:", lockers.length);
+
+// .push(値) で末尾に新しい要素を追加する
+lockers.push("タオル");
+
+// for...of 文で、0番から順番にロッカーの中身を 1 つずつ取り出す
+for (const item of lockers) {
+  console.log("ロッカーの中身:", item);
+}`;
+
+export const arrMethodsJs = `const scores = [45, 82, 67, 93, 58, 76];
+
+// filter(関数): 関数が true を返した要素だけを残した「新しい配列」を作る
+const passed = scores.filter((s) => s >= 70);
+console.log("70点以上だけ抽出:", passed);
+
+// function で書いても同じように動く（第5章の復習！）
+const lowScores = scores.filter(function (s) {
+  return s < 60;
+});
+console.log("60点未満:", lowScores);
+
+// map(関数): 各要素を関数の戻り値に変換した「新しい配列」を作る
+const labels = passed.map((s) => \`\${s}点(合格)\`);
+console.log("ラベルに変換:", labels);`;
+
+export const objBasicJs = `// { 項目名: 値 } の形で書く「項目名つきプロフィールカード」
+const profileCard = {
+  name: "あおい",
+  role: "初学者",
+  level: 1,
+  // オブジェクトにはデータだけでなく「関数（動き）」も入れられる（これがメソッド！）
+  sayHello(to) {
+    console.log(\`\${to}さん、こんにちは！\`);
+  },
+};
+
+// ドット（.）の後ろに項目名（キー）を書くと、その欄の値を取り出せる
+console.log("名前欄:", profileCard.name);
+console.log("現在のレベル欄:", profileCard.level);
+
+// カードの特定の欄だけを書き換えることもできる
+profileCard.level += 1;
+console.log("レベルアップ後のカード:", profileCard);
+
+// オブジェクトに付けた関数（メソッド）は、console.log() と同じようにドットで呼び出せる！
+profileCard.sayHello("太郎");`;
+
+export const arrObjCartJs = `// オブジェクトを配列の中に並べた「商品リスト」
+const cart = [
+  { name: "ノート", price: 220 },
+  { name: "ペン", price: 150 },
+  { name: "消しゴム", price: 110 },
+];
+
+let total = 0;
+
+// 1商品ずつ取り出して表示しながら、合計金額に足していく
+for (const item of cart) {
+  console.log(\`- \${item.name}: \${item.price}円\`);
+  total += item.price;
+}
+
+console.log("合計金額:", total, "円");`;
+
+実際のプログラムでは、商品一覧やユーザー情報など、たくさんのデータをまとめて扱います。そこで使うのが **配列** と **オブジェクト** です。
+
+## 配列（Array）：0番から始まる「番号つきロッカー」
+
+配列は **「0番・1番・2番…と番号の振られたロッカー」** のイメージです。`[ ]` の中にカンマ区切りで値を並べます。先頭の番号（インデックス）は **0番目** から始まります。
+
+- `配列[番号]`：指定した番号のロッカーから中身を取り出す
+- `配列.length`：配列の長さ（要素数）を調べる
+- `配列.push(値)`：末尾に新しい要素を追加する
+
+### 配列の中身を順番に取り出す：`for...of` 文
+
+第4章では `for (let i = 1; i <= 5; i++)` のように番号を数える `for` 文を学びましたが、配列の中身を先頭から最後まで 1 つずつ取り出したいときは **`for...of` 文** を使うとずっとシンプルに書けます。
+
+```js
+for (const 取り出した要素 of 配列) {
+  // 配列の先頭から末尾まで、1つずつ処理する
+}
+```
+
+1 周ごとに「今回取り出した要素」が新しい変数に入るため、ループ内の変数は `const` で宣言できます。
+
+<Playground title="番号つきロッカーで学ぶ配列と for...of ループ" js={arrBasicJs} />
+
+**いじってみよう**：`lockers.push("水筒")` を追加したり、`lockers[2]` を表示したりしてみましょう。
+
+## 便利な配列メソッド（`filter` と `map`）
+
+配列の中身を絞り込んだり変換したりするとき、`filter` と `map` がよく使われます。どちらも第5章で学んだ **「引数に関数を渡す（コールバック）」** 仕組みを使っています。
+
+- `配列.filter(条件の関数)`：条件に合う要素だけを集めた新しい配列を作る
+- `配列.map(変換の関数)`：1 つずつ別の形に変換した新しい配列を作る
+
+<Playground title="filter と map でデータを加工" js={arrMethodsJs} />
+
+## オブジェクト（Object）：項目名つきの「プロフィールカード」
+
+配列が「番号」で管理するのに対し、オブジェクトは **「『名前：〇〇』『レベル：1』のように項目名（キー）が付いたプロフィールカード」** のイメージです。`{ キー: 値 }` の形で書き、`オブジェクト.キー` でその欄の値を取り出せます。
+
+また、プロフィールカードのようなデータだけでなく、オブジェクトには **関数（動き）** も一緒に入れられます。これが第5章で触れた **メソッド** の正体です。これまで使ってきた `console.log()` も、`console` というオブジェクトに付いた `log` メソッドを呼び出している仕組みなのです。
+
+<Playground title="プロフィールカードで学ぶオブジェクトとメソッド" js={objBasicJs} />
+
+:::note[`const` なのに中身を書き換えられるのはなぜ？]
+第2章で「`const` はあとから入れ替えられない」と学びましたが、`lockers.push(...)` や `profileCard.level += 1` はエラーになりません。
+`const` が禁止しているのは**ロッカー棚やカードそのものを別のものに丸ごと差し替えること（`lockers = [...]` のような再代入）**だけで、同じロッカー棚に荷物を出し入れしたり、同じカードのレベル欄を書き換えたりするのは OK だからです。配列やオブジェクトも、基本は `const` で宣言するのが一般的です。
+:::
+
+## 配列 × オブジェクト（一覧データの定番パターン）
+
+複数のオブジェクトを配列に入れると、商品一覧や ToDo リストのような一覧データをきれいに表現できます。先ほど学んだ `for...of` 文と組み合わせると、1 件ずつ順番に取り出して集計できます。
+
+<Playground title="商品リストの合計金額を求める" js={arrObjCartJs} />
+
+:::tip[第6章のミニチャレンジ]
+上の `cart` 配列に `{ name: "定規", price: 180 }` を追加してみましょう。さらに、`cart.filter((item) => item.price >= 150)` を使って「150円以上の商品だけ」を取り出して `console.log` で表示してみましょう。
+:::

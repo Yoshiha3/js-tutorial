@@ -1,0 +1,205 @@
+---
+title: 8. イベント処理
+description: ボタンのクリックやテキスト入力など、ユーザーの操作に反応する addEventListener の使い方を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const evClickHtml = `<p id="status">まだ押されていません</p>
+<button id="action-btn">クリックしてみて！</button>`;
+
+export const evClickCss = `#status {
+  font-weight: bold;
+  margin: 0 0 10px;
+}
+#action-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+#action-btn:hover {
+  background: #1d4ed8;
+}`;
+
+export const evClickJs = `const status = document.querySelector("#status");
+const button = document.querySelector("#action-btn");
+
+let clickCount = 0;
+
+// ボタンに「click（押された）」という呼び鈴を取り付け、
+// 鳴るたびに実行してほしい「手順書（関数）」を待機係へ預けておく
+// 第1引数: 待ち受ける合図（"click"）
+// 第2引数: 鳴ったときに動かす手順書（function () { ... } でもOK！）
+button.addEventListener("click", () => {
+  clickCount += 1;
+  status.textContent = \`ボタンが \${clickCount} 回押されました！\`;
+  console.log("クリック回数:", clickCount);
+});`;
+
+export const evInputHtml = `<label for="name-input">お名前：</label>
+<input id="name-input" type="text" placeholder="ここに入力..." />
+<p id="greeting" class="card">お名前を入力してください</p>`;
+
+export const evInputCss = `.card {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-weight: bold;
+}`;
+
+export const evInputJs = `const input = document.querySelector("#name-input");
+const greeting = document.querySelector("#greeting");
+
+// "input" イベントは入力欄の文字が変わるたびに発火する
+// ここでは試しに function () { ... } の形で関数を渡してみよう
+input.addEventListener("input", function () {
+  // .value で入力中の文字を取り出し、.trim() で前後の余分な空白を削る
+  const name = input.value.trim();
+
+  if (name === "") {
+    greeting.textContent = "お名前を入力してください";
+  } else {
+    greeting.textContent = \`こんにちは、\${name}さん！今日も楽しく学びましょう！\`;
+  }
+});`;
+
+export const evKeyHtml = `<label for="key-input">入力欄をクリックしてキーを押してみよう：</label>
+<input id="key-input" type="text" placeholder="Enter や矢印キーなどを押す..." />
+<p id="key-info" class="card">押したキーの名前がここに表示されます</p>`;
+
+export const evKeyCss = `.card {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  font-weight: bold;
+}`;
+
+export const evKeyJs = `const input = document.querySelector("#key-input");
+const keyInfo = document.querySelector("#key-info");
+
+// 渡す関数の引数（event）には「何が起きたか」の情報が入っている
+input.addEventListener("keydown", (event) => {
+  // event.key で「どのキーが押されたか」の文字列がわかる
+  keyInfo.textContent = \`押されたキー: \${event.key}\`;
+
+  // 日本語入力の変換確定（event.isComposing が true）のときはここで処理を終了する
+  if (event.isComposing) {
+    return;
+  }
+
+  if (event.key === "Enter") {
+    console.log("Enter キーが押されました！入力内容:", input.value);
+  }
+});`;
+
+export const evTargetHtml = `<div id="color-buttons">
+  <!-- data-color="..." のように data- で始まる属性に好きなデータを埋め込める -->
+  <button data-color="#ef4444">赤</button>
+  <button data-color="#22c55e">緑</button>
+  <button data-color="#3b82f6">青</button>
+</div>
+<div id="preview-box">色がここに反映されます</div>`;
+
+export const evTargetCss = `#color-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#preview-box {
+  padding: 16px;
+  border-radius: 8px;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-weight: bold;
+  text-align: center;
+  transition: background-color 0.2s ease;
+}`;
+
+export const evTargetJs = `const container = document.querySelector("#color-buttons");
+const box = document.querySelector("#preview-box");
+
+// 渡す関数の引数（event）には「何が起きたか」の情報が入っている
+container.addEventListener("click", (event) => {
+  // event.target は「実際にクリックされた要素」
+  const target = event.target;
+
+  // ボタン以外の隙間が押されたときは何もしないで終了（return）
+  if (target.tagName !== "BUTTON") {
+    return;
+  }
+
+  // HTML の data-color="..." は JS から target.dataset.color で取り出せる
+  const color = target.dataset.color;
+
+  // 第7章で学んだ .style.プロパティ名 で背景色と文字色を変更する
+  box.style.backgroundColor = color;
+  box.style.color = "#ffffff";
+  box.textContent = \`選んだ色：\${target.textContent} (\${color})\`;
+});`;
+
+DOM 操作に **イベント処理** を組み合わせると、「ボタンを押したら増える」「文字を入力したらリアルタイムに反映される」といった Web アプリらしい動きが作れます。
+
+## クリックに反応させる（呼び鈴と待機係：`click` イベント）
+
+`要素.addEventListener("イベント名", 実行する関数)` は、**「このボタンに『クリック』という呼び鈴を取り付け、鳴ったらこの手順書（関数）を実行する係を待機させておく」** イメージです。
+
+そのため、コードを実行した瞬間にはまだ中身の処理は動かず、ユーザーが実際にボタンを押して呼び鈴を鳴らしたタイミングで初めて動きます。第2引数に渡す手順書（第5章のコールバック関数）は、アロー関数 `() => { ... }` でも `function () { ... }` でも渡せます。
+
+まずは **「▶ 実行」** を押してから、プレビュー内のボタンをクリックしてみてください！
+
+<Playground
+  title="クリックでメッセージを切り替えよう"
+  html={evClickHtml}
+  css={evClickCss}
+  js={evClickJs}
+/>
+
+**いじってみよう**：`() => {` の部分を `function () {` に書き換えて実行しても、同じように動くことを確かめてみましょう！
+
+## 入力欄の文字をリアルタイムに読み取る（`input` イベント）
+
+テキストボックスの入力内容は `input.value` で取得できます。さらに `.trim()` を使うと、前後の余分なスペースだけを取り除けます。
+
+`input` イベントを使うと、1 文字打つたびに登録した関数が呼ばれます（ほかにもキーボードを押した瞬間に反応する `keydown` イベントなどもあります）。
+
+<Playground
+  title="リアルタイム挨拶カード"
+  html={evInputHtml}
+  css={evInputCss}
+  js={evInputJs}
+/>
+
+## イベントオブジェクトを知る（`keydown` と `event.key`）
+
+`addEventListener` に渡す関数は、引数として **イベントオブジェクト（`event`）** を受け取れます。ここには「どのキーが押されたか」「どこがクリックされたか」といった詳しい情報が入っています。
+
+たとえば `keydown` イベントの `event.key` を使うと、**Enter キーが押された瞬間** などを判定できます（第10章の ToDo アプリでも活躍します）。
+
+<Playground
+  title="押されたキーを event.key で読み取る"
+  html={evKeyHtml}
+  css={evKeyCss}
+  js={evKeyJs}
+/>
+
+## 応用：複数ボタンをまとめて扱う（`event.target` と `data-*`）
+
+ボタンがいくつもあるとき、1 つずつ `addEventListener` を書く代わりに、**親要素（`#color-buttons`）にまとめて 1 つだけ登録する** テクニックがよく使われます。
+
+- **`event.target` と `tagName`**：親の中で「実際にクリックされた要素」を取り出し、`<button>` 以外の隙間が押されたときは値を書かずに **`return;`** とだけ書いて、そこで関数の処理を途中で終了します。
+- **`data-*` 属性と `.dataset`**：HTML に `data-color="#ef4444"` のように好きなデータを仕込み、JS から `target.dataset.color` で取り出せます。
+
+取り出した色コードは、第7章で学んだ `.style.backgroundColor` でプレビュー枠に反映します。
+
+<Playground
+  title="選んだボタンの色をボックスに反映する"
+  html={evTargetHtml}
+  css={evTargetCss}
+  js={evTargetJs}
+/>
+
+:::tip[第8章のミニチャレンジ]
+上の「選んだボタンの色をボックスに反映する」の `HTML` タブに `<button data-color="#a855f7">紫</button>` を 1 行追加して実行してみましょう。JS のコードを 1 行も変えずに新しい色ボタンが動くことが体感できます！
+:::

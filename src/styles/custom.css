@@ -1,0 +1,26 @@
+/* 日本語読みやすさ調整とJavaScriptチュートリアル向けアクセントカラー */
+:root {
+  --sl-font: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'BIZ UDPGothic',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* 落ち着いたインディゴ＋アンバー系（ダークモード） */
+  --sl-color-accent-low: #272208;
+  --sl-color-accent: #eab308;
+  --sl-color-accent-high: #fef08a;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #fef9c3;
+  --sl-color-accent: #b45309;
+  --sl-color-accent-high: #451a03;
+}
+
+.sl-markdown-content p {
+  line-height: 1.85;
+}
+
+.sl-markdown-content li {
+  line-height: 1.8;
+}

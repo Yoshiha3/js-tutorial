@@ -1,0 +1,46 @@
+---
+title: はじめての JavaScript
+description: ブラウザの中で安全にコードを動かしながら、JavaScript の基本文法から DOM 操作・イベント・Canvas・ミニアプリ制作まで学べるチュートリアル。
+template: splash
+hero:
+  tagline: 読むだけで終わらせない。ページ内の安全なサンドボックスで、その場で書いて動かして学ぶ JavaScript 入門。
+  actions:
+    - text: 第1章から始める
+      link: /js-tutorial/lessons/01-intro/
+      icon: right-arrow
+      variant: primary
+    - text: DOM操作から試す
+      link: /js-tutorial/lessons/07-dom-basics/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Playground from '../../components/Playground.astro';
+
+export const heroSampleJs = `// メッセージを変数に入れてコンソールに表示してみよう
+const message = "JavaScript の世界へようこそ！";
+console.log(message);
+console.log("10 + 25 =", 10 + 25);`;
+
+## このチュートリアルの特徴
+
+<CardGrid>
+  <Card title="その場で動かせる実行枠" icon="rocket">
+    記事の中のコードはすべて実行可能です。まずはそのまま「▶ 実行」を押し、次に数字や文字を自由に書き換えて変化を確かめましょう。
+  </Card>
+  <Card title="壊してもリセットで安心" icon="approve-check">
+    すべての実行枠には動く見本コードが最初から入っています。思いきり改造してエラーが出ても、「リセット」を押せばいつでも元に戻せます。
+  </Card>
+  <Card title="隔離された安全な実行環境" icon="seti:lock">
+    コードはページ本体から隔離された安全な環境内で動きます。うっかり無限ループを書いても自動で安全に止まります。
+  </Card>
+  <Card title="基礎から DOM・Canvas・ミニアプリまで" icon="laptop">
+    変数・条件分岐・繰り返し・関数・配列の基礎から、画面を書き換える DOM 操作、ゲーム制作にも役立つ Canvas 描画、ミニアプリ制作まで全10章で学べます。
+  </Card>
+</CardGrid>
+
+## まずは試してみよう
+
+下の実行枠の **「▶ 実行」** ボタン（またはエディタ内で `Ctrl + Enter` / Mac は `Cmd + Enter`）を押してみてください。
+
+<Playground title="お試しサンドボックス" js={heroSampleJs} />

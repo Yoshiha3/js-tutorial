@@ -1,0 +1,12 @@
+---
+import PlaygroundClient, {
+  type PlaygroundClientProps,
+} from './playground/PlaygroundClient';
+
+type Props = PlaygroundClientProps;
+const props = Astro.props;
+---
+
+<div class="not-content">
+  <PlaygroundClient client:visible {...props} />
+</div>

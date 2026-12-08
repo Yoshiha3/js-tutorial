@@ -1,0 +1,106 @@
+---
+title: 2. 変数とデータ型
+description: データをしまっておく変数（const / let）と、文字列・数値・真偽値などの基本データ型を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const varConstLetJs = `// const: あとから箱の値を入れ替えない変数
+const userName = "さくら";
+
+// let: スコアのように、あとから箱の値を入れ替える変数
+let score = 10;
+
+console.log("名前:", userName);
+console.log("最初のスコア:", score);
+
+// 今の score（10）に 5 を足した結果を、もう一度 score の箱に入れ直す
+score = score + 5;
+console.log("入れ替えた後のスコア:", score);`;
+
+export const varTypesJs = `const title = "JavaScript入門"; // 文字列（String）
+const price = 1500;              // 数値（Number）
+const isAvailable = true;        // 真偽値（Boolean）
+let memo;                        // 値を入れないまま宣言すると undefined
+const selectedItem = null;       // 「意図的に空」を表す null
+
+// typeof を使うと、その値の「型」を文字列で調べられる
+console.log(title, "→", typeof title);
+console.log(price, "→", typeof price);
+console.log(isAvailable, "→", typeof isAvailable);
+console.log(memo, "→", typeof memo);
+console.log("null の値:", selectedItem);`;
+
+export const varConvertJs = `// 文字列と数値を + でつなぐと、計算ではなく「文字の連結」になる！
+console.log('"10" + 5 =', "10" + 5); // "105" になる
+
+// 文字列を数値として計算したいときは Number(...) で変換する
+console.log('Number("10") + 5 =', Number("10") + 5); // 15 になる
+
+// 数値を明示的に文字列へ変換したいときは String(...) を使う
+const age = 20;
+console.log("String(age) の型:", typeof String(age));`;
+
+export const varTemplateJs = `const item = "りんご";
+const unitPrice = 120;
+const count = 3;
+
+// バッククォート（\`）で囲み、\${ } の中に変数や計算式を書ける
+const message = \`\${item}を\${count}個買うと、合計は\${unitPrice * count}円です。\`;
+console.log(message);`;
+
+プログラムの中で値に名前をつけてしまっておく箱を **変数（へんすう）** と呼びます。
+
+## `const` と `let`
+
+JavaScript では変数を新しく作るときに `const` または `let` を使います。また、プログラムの `=` は算数のような「等しい」ではなく、**「右側の値を左側の箱に入れる（代入する）」** という意味です。
+
+- **`const`**：あとから箱の値を入れ替えない（再代入しない）変数。**基本は `const` を使う**のがおすすめです。
+- **`let`**：スコアやカウントなど、あとから箱の値を入れ替える変数に使います。
+
+<Playground title="const と let の違い" js={varConstLetJs} />
+
+**いじってみよう**：`userName = "別の名前";` を最後の行に追加して実行すると、`const` への再代入エラーが出ることを確認してみましょう。
+
+## 基本的なデータ型
+
+JavaScript の値にはいくつかの「型（種類）」があります。まずは代表的な 5 つを押さえましょう。
+
+| データ型 | 例 | 用途 |
+| :--- | :--- | :--- |
+| 文字列（String） | `"こんにちは"`, `'JS'` | テキスト |
+| 数値（Number） | `42`, `3.14`, `-10` | 計算に使う数 |
+| 真偽値（Boolean） | `true`, `false` | はい／いいえの判定 |
+| `undefined` | `undefined` | 値がまだ入っていない状態 |
+| `null` | `null` | 意図的に空っぽにしてある状態 |
+
+`typeof 値` と書くと、その値の型を調べられます。
+
+<Playground title="いろいろなデータ型と typeof" js={varTypesJs} />
+
+:::note[`undefined` と `null` の違い]
+どちらも「値がない」ことを表しますが、役割が異なります。`undefined` は「変数を宣言しただけで、まだ値が代入されていない」状態、`null` は「今は選択されていない」などを表すためにプログラム側からあえて入れる空の値です。
+:::
+
+## 文字列と数値の `+` の注意点と型変換
+
+JavaScript で初学者が特につまずきやすいのが、**文字列と数値を `+` でつないだときの動き**です。
+
+- `"10" + 5` は足し算ではなく文字どうしの連結になり、`"105"` になってしまいます。
+- 計算したいときは **`Number(値)`** で数値に変換し、文字列にしたいときは **`String(値)`** を使います。
+
+この知識は、実際の Web アプリで画面の入力欄（中身は必ず文字列になる）から受け取った値を使って計算するときにとても役立ちます。
+
+<Playground title="文字列と数値の + と型変換（Number / String）" js={varConvertJs} />
+
+## テンプレートリテラルで文字を埋め込む
+
+`"` や `'` の代わりに **バッククォート（`` ` ``）** で文字列を囲むと、その中で `${変数や計算式}` と書くだけで値をすっきり埋め込めます。これを **テンプレートリテラル** と呼びます。
+
+<Playground title="テンプレートリテラル" js={varTemplateJs} />
+
+**いじってみよう**：`item`、`unitPrice`、`count` の値を書き換えて、計算結果が自動で変わることを確かめてみましょう。
+
+:::tip[第2章のミニチャレンジ]
+`const shipping = 200;`（送料）を追加して、テンプレートリテラルで「送料込みの合計金額」も一緒に表示してみましょう。
+:::

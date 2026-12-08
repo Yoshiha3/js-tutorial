@@ -1,0 +1,120 @@
+---
+title: 3. 演算と条件分岐
+description: よく使う計算の記号や比較演算子・論理演算子と if / else を使って、状況に応じて処理を切り替える方法を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const condOpsJs = `// 余りを求める演算子（%）
+// 偶数かどうか（2で割った余りが0か）などを調べるときに大活躍する
+console.log("10 を 3 で割った余り:", 10 % 3);
+console.log("8 を 2 で割った余り:", 8 % 2);
+
+// 変数を増減させる省略記法（今後の章でよく登場します）
+let count = 10;
+count += 5;  // count = count + 5 と同じ（15 になる）
+count++;     // count = count + 1 と同じ（16 になる）
+count--;     // count = count - 1 と同じ（15 になる）
+console.log("最終的な count:", count);`;
+
+export const condCompareJs = `const age = 20;
+
+// 比較の結果は true（正しい）または false（正しくない）になる
+console.log("20歳ちょうど？", age === 20);
+console.log("18歳以上？", age >= 18);
+console.log("20歳ではない？", age !== 20);
+console.log("文字列の'20'と厳密に同じ？", age === "20");`;
+
+export const condIfJs = `const score = 78;
+
+// 上から順に条件をチェックし、最初に当てはまったブロックだけ実行される
+if (score >= 90) {
+  console.log("ランク S：すばらしい！");
+} else if (score >= 70) {
+  console.log("ランク A：よくできました！");
+} else if (score >= 50) {
+  console.log("ランク B：あと少し！");
+} else {
+  console.log("ランク C：復習してみよう");
+}`;
+
+export const condNestedJs = `const isMember = true;
+const totalAmount = 3500;
+
+// かつ（&&）: 両方が true のときだけ true
+if (isMember && totalAmount >= 3000) {
+  console.log("送料無料になります！");
+  // if の中にさらに if を書く（ネストする）こともできる
+  if (totalAmount >= 5000) {
+    console.log("さらに 500 円クーポンも付きます！");
+  } else {
+    console.log("あと", 5000 - totalAmount, "円でクーポンが付きます。");
+  }
+} else {
+  console.log("送料 500 円がかかります。");
+}
+
+// または（||）: どちらか片方でも true なら true
+const isHoliday = false;
+const isStudent = true;
+if (isHoliday || isStudent) {
+  console.log("割引料金が適用されます！");
+}
+
+// 否定（!）: true と false を反転させる
+const isRainy = false;
+console.log("isRainy:", isRainy, "/ !isRainy:", !isRainy);
+if (!isRainy) {
+  console.log("傘はいらなそうです。");
+}`;
+
+プログラムは「もし〇〇なら A をする、そうでなければ B をする」という判断ができると一気に賢くなります。これを **条件分岐** と呼びます。
+
+## よく使う計算の記号（`%`・`+=`・`++`）
+
+条件分岐や次の章の繰り返しでよく使う記号を、先に 3 つだけ覚えておきましょう。
+
+- **`%`（剰余・余り）**：割り算の「余り」を求めます（例：`10 % 3` は `1`）。
+- **`+=` / `-=`**：今の変数に足す・引くの省略記法です（`x += 5` は `x = x + 5` と同じ）。
+- **`++` / `--`**：変数を `1` だけ増やす・減らす省略記法です（`x++` は `x = x + 1` と同じ）。
+
+<Playground title="余り（%）と増減の省略記法" js={condOpsJs} />
+
+## 比較演算子と真偽値
+
+2 つの値を比べると、結果は `true`（正しい）または `false`（正しくない）になります。
+
+- `===`：値と型が等しい
+- `!==`：値または型が等しくない
+- `>` / `>=`：より大きい / 以上
+- `<` / `<=`：より小さい / 以下
+
+:::note
+JavaScript では `==` ではなく、型まで厳密に比べる **`===`** を使うのが鉄則です。たとえば `20 === "20"` は数値と文字列で型が違うため `false` になります。
+:::
+
+<Playground title="比較演算子の結果を確認" js={condCompareJs} />
+
+## `if` / `else if` / `else`
+
+条件によって実行する `{ ... }`（ブロック）を切り替えます。ブロックの中身は読みやすくするため、先頭をスペース 2 つぶん右にずらす（**インデント**する）のが基本です。
+
+<Playground title="点数によるランク判定" js={condIfJs} />
+
+**いじってみよう**：`score` を `95` や `40` に変えて、分岐が切り替わる様子を確かめましょう。
+
+## 論理演算子（`&&`・`||`・`!`）と入れ子の `if`
+
+複数の条件を組み合わせるときに使います。
+
+- `A && B`：A **かつ** B（どちらも `true` のとき `true`）
+- `A || B`：A **または** B（どちらか一方が `true` なら `true`）
+- `!A`：A ではない（`true` と `false` を反転）
+
+また、`if` の `{ ... }` の中にさらに `if` を書くこと（**入れ子／ネスト**）もできます。
+
+<Playground title="複数条件と入れ子の if" js={condNestedJs} />
+
+:::tip[第3章のミニチャレンジ]
+`const number = 15;` という変数を用意し、「3で割り切れる **かつ** 5で割り切れる」ときに `"3と5の公倍数です！"` と表示する `if` 文を書いてみましょう（`%` と `=== 0` と `&&` を組み合わせます）。
+:::

@@ -1,0 +1,152 @@
+---
+title: 7. DOM操作の基本
+description: JavaScript から HTML の要素を取得し、テキストや見た目（スタイル・クラス）を動的に書き換える方法を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const domTextHtml = `<h2 id="title">実行前の見出し</h2>
+<p id="desc">まだ JavaScript は動いていません。</p>`;
+
+export const domTextCss = `#title {
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+#desc {
+  margin: 0;
+  color: #475569;
+}`;
+
+export const domTextJs = `// ページの中から名札（#title / #desc）を頼りに要素を取得する
+const title = document.querySelector("#title");
+const desc = document.querySelector("#desc");
+
+// 取得した要素の .textContent を書き換えると、画面に表示される文字が変わる
+title.textContent = "JavaScript で書き換えました！";
+desc.textContent = "DOM 操作を使うと、画面の文字を自由に変更できます。";
+
+console.log("書き換え完了:", title.textContent);`;
+
+export const domClassHtml = `<div id="badge" class="box">通常ステータス</div>`;
+
+export const domClassCss = `.box {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: bold;
+}
+.box.is-highlight {
+  background: #fef08a;
+  color: #854d0e;
+  border: 2px solid #eab308;
+}`;
+
+export const domClassJs = `// 名札 #badge の要素を取得する
+const badge = document.querySelector("#badge");
+
+// テキストを書き換える
+badge.textContent = "★ 完了ステータス";
+
+// classList.add("クラス名") で、CSS に用意した見た目クラスを追加する
+badge.classList.add("is-highlight");
+
+// .style.プロパティ名 を使うと、CSS を JS から直接書き換えることもできる
+// （CSS の font-size のようなハイフン区切りは、JS では fontSize のように書く）
+badge.style.fontSize = "18px";
+
+// ちなみに classList.toggle("クラス名", 条件) を使うと
+// 条件が true なら追加・false なら外すを 1 行で切り替えられる`;
+
+export const domListHtml = `<h3>今日やること</h3>
+<ul id="task-list"></ul>`;
+
+export const domListCss = `h3 {
+  margin: 0 0 8px;
+}
+#task-list {
+  margin: 0;
+  padding-left: 20px;
+}
+#task-list li {
+  margin-bottom: 4px;
+}`;
+
+export const domListJs = `// 表示したいデータ（配列）
+const tasks = ["JSの変数をおさらい", "DOM操作を試す", "Canvasとミニアプリを作る"];
+
+// 追加先となる <ul> 要素を取得する
+const list = document.querySelector("#task-list");
+
+for (const task of tasks) {
+  // 1. 新しい <li> タグをメモリ上に作る
+  const li = document.createElement("li");
+
+  // 2. <li> の中の文字を設定する
+  li.textContent = task;
+
+  // 3. <ul> の末尾に <li> を差し込んで画面に表示する
+  list.appendChild(li);
+}
+
+console.log(\`\${tasks.length}件の項目を追加しました\`);`;
+
+ここからはいよいよ **ブラウザの画面（HTML）を JavaScript で動かす** パートです！
+
+ブラウザは HTML を読み込み、JavaScript から操作できる部品（要素）のツリー構造として管理しています。この仕組みを **DOM（Document Object Model）** と呼びます。JavaScript から DOM を操作することで、画面の文字や見た目を自由に書き換えられます。
+
+:::note[HTML と CSS の超かんたん復習]
+Web ページは **HTML（部品の骨格）**・**CSS（色や大きさなどの見た目）**・**JavaScript（動き）** の 3 つでできています。この章では HTML に書かれた次の 2 つの目印をよく使います。
+- **`id="title"`**：その部品だけの名札。JS や CSS から **`#title`** で探せます。
+- **`class="box"`**：同じ見た目を付けるグループ名。JS や CSS から **`.box`** で指定します。
+:::
+
+:::tip[DOM モードの操作方法]
+この章以降の実行枠では、上のタブで **`JS` / `HTML` / `CSS`** を切り替えられます。まずはそのまま **「▶ 実行」** を押して、下の「プレビュー」がどう変化するか見てみましょう！
+:::
+
+## 要素を取得して文字を変える
+
+- `document.querySelector("#id名")` を使うと、HTML の中から指定した要素を取り出せます（同じ条件の要素が複数ある場合は、最初に見つかった 1 つを取り出します）。`#` は CSS と同じく **`id` 属性を探す** 記号です（クラスなら `.クラス名`）。
+- 取得した要素の `.textContent` を書き換えると、画面上の文字が変わります。
+
+<Playground
+  title="見出しとメッセージの文字を書き換える"
+  html={domTextHtml}
+  css={domTextCss}
+  js={domTextJs}
+/>
+
+**いじってみよう**：`HTML` タブを開いて `id="title"` の部分を確認したり、`JS` タブのメッセージを変えたりして実行してみましょう。
+
+## スタイルやクラスを変更する
+
+要素の見た目を変えるには、あらかじめ CSS に用意したクラスを `.classList` で付け外しする方法と、`.style` で CSS を直接指定する方法があります。
+
+- `要素.classList.add("クラス名")`：クラスを追加する
+- `要素.classList.remove("クラス名")`：クラスを外す
+- `要素.classList.toggle("クラス名", 条件)`：条件が `true` なら追加、`false` なら外す
+- `要素.style.プロパティ名 = "値"`：色や文字サイズなどのスタイルを直接変更する（`font-size` や `background-color` のようなハイフン区切りは、`fontSize` / `backgroundColor` のように大文字つなぎで書きます）
+
+<Playground
+  title="クラスとスタイルを変更して見た目を変える"
+  html={domClassHtml}
+  css={domClassCss}
+  js={domClassJs}
+/>
+
+## 新しい要素を作って画面に追加する
+
+`document.createElement("タグ名")` で新しい HTML 要素を作り、`親要素.appendChild(子要素)` で画面に差し込めます。配列のデータをリスト表示する定番テクニックです。
+
+<Playground
+  title="配列からリスト項目を自動生成する"
+  html={domListHtml}
+  css={domListCss}
+  js={domListJs}
+/>
+
+:::tip[第7章のミニチャレンジ]
+上の実行枠で `tasks` 配列に「自分のやりたいこと」を 1 つ追加して実行してみましょう。余裕があれば、2つ目の実行枠の `badge.classList.add("is-highlight")` を `badge.classList.toggle("is-highlight", true)` に書き換えて、`true` と `false` で見た目が変わることも確かめてみましょう。
+:::

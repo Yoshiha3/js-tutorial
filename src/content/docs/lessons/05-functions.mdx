@@ -1,0 +1,179 @@
+---
+title: 5. 関数
+description: 処理をまとめる関数の作り方から、アロー関数、そして「関数を別の関数に渡す（コールバック）」仕組みまでじっくり学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const fnAlreadyUsedJs = `// 実はこれまで使ってきた console.log(...) も「関数」です！
+// "こんにちは" という値（引数）を console.log 関数に渡して呼び出しています
+console.log("こんにちは");
+
+// JavaScript には最初から便利な関数がいくつも用意されています
+// Math.floor(数値) は、小数点以下を切り捨てる標準の関数です
+const floored = Math.floor(123.8);
+console.log("123.8 を切り捨てると:", floored);`;
+
+export const fnVendingJs = `// 「自動販売機」を表す関数
+// 引数1（money）: 入れるお金 / 引数2（drinkName）: 押すボタン（省略時は "お水"）
+function buyDrink(money, drinkName = "お水") {
+  // お金が 150 円未満なら、飲み物を出さずにここで処理を終了する（早期 return）
+  if (money < 150) {
+    console.log("お金が足りません（150円必要です）");
+    return "購入できませんでした";
+  }
+
+  const change = money - 150;
+  // return で「取り出し口から出てくる飲み物とおつり」を呼び出し元へ手渡す
+  return \`\${drinkName}（おつり \${change}円）\`;
+}
+
+// 200円と "コーラ" を自販機に渡して、出てきた結果を変数 myDrink で受け取る
+const myDrink = buyDrink(200, "コーラ");
+console.log("受け取ったもの:", myDrink);
+
+// 第2引数を省略すると、デフォルト値の "お水" が選ばれる
+const defaultDrink = buyDrink(150);
+console.log("ボタン省略時:", defaultDrink);
+
+// お金が足りないケース
+const failed = buyDrink(100, "お茶");
+console.log("足りないとき:", failed);`;
+
+export const fnArrowJs = `// 書き方 1: function に名前をつけて定義する
+function greetA(name) {
+  return \`こんにちは、\${name}さん！\`;
+}
+
+// 書き方 2: 名前を省いた function（無名関数）を変数に入れる
+const greetB = function (name) {
+  return \`こんにちは、\${name}さん！\`;
+};
+
+// 書き方 3: アロー関数（=>）を変数に入れる
+const greetC = (name) => {
+  return \`こんにちは、\${name}さん！\`;
+};
+
+// 書き方 4: 1行で値を返すだけなら { } と return を省略できる（暗黙リターン）
+const double = (n) => n * 2;
+
+console.log(greetA("さくら"));
+console.log(greetB("けんた"));
+console.log(greetC("あおい"));
+console.log("7の2倍:", double(7));`;
+
+export const fnCallbackJs = `// 「手順書（関数）」を受け取り、指定回数だけその通りに実行する係
+function executeTask(times, recipe) {
+  for (let i = 1; i <= times; i++) {
+    // 受け取った手順書（recipe）をここで開いて実行する
+    recipe(i);
+  }
+}
+
+// パターン1: function で書いた手順書をそのまま第2引数に渡す（名前を付けても省略してもOK）
+console.log("--- 手順書1（挨拶する関数） ---");
+executeTask(3, function sayMorning(step) {
+  console.log(\`\${step}回目: おはようございます！\`);
+});
+
+// パターン2: アロー関数 () => { ... } で書いた手順書を渡す
+console.log("--- 手順書2（スタンプを押す関数） ---");
+executeTask(3, (step) => {
+  console.log(\`\${step}回目: ★スタンプをポン！\`);
+});`;
+
+export const fnScopeJs = `// 関数の外で作った変数（家じゅうどこからでも使える「家のWi-Fi」のイメージ）
+const homeWifi = "家のWi-Fi";
+
+function enterMyRoom() {
+  // 関数の中で作った変数（この個室の中だけで使える「秘密の日記」のイメージ）
+  const secretDiary = "個室の秘密の日記";
+
+  // 個室の中では、家のWi-Fi も秘密の日記も両方使える
+  console.log("個室の中で確認:", homeWifi, "/", secretDiary);
+}
+
+enterMyRoom();
+console.log("個室の外から確認:", homeWifi);
+
+// 下の行の先頭の // を消すと、外から個室の日記を使おうとして ReferenceError になります
+// console.log(secretDiary);`;
+
+JavaScript では **関数（かんすう）** がとにかく頻繁に登場します。ここをしっかり理解しておくと、このあとの配列操作・DOM・イベント処理・Canvas まで一気に読みやすくなります。
+
+## 実は第1章から関数を使っていた！
+
+「関数」とは、**まとまった処理に名前をつけて、必要なときに `名前(引数)` で呼び出せる部品**のことです。
+
+実は、これまで何度も書いてきた `console.log("こんにちは")` も「`console.log` という関数に `"こんにちは"` という **引数（ひきすう）** を渡して呼び出す」という操作でした。ほかにも、小数点以下を切り捨てる `Math.floor(数値)` のような便利な関数が最初から用意されています。
+
+:::note[「関数」と「メソッド」の呼び方]
+`console.log(...)` や `Math.floor(...)` のように、**ドット（`.`）でつないで呼び出す関数**を **メソッド** と呼びます。このあとの章でも `配列.push(...)` や `document.querySelector(...)` などたくさん登場しますが、「ある機能に付いている専用の関数」とイメージすれば大丈夫です。
+:::
+
+<Playground title="身近な関数（console.log と Math.floor）" js={fnAlreadyUsedJs} />
+
+## 自分で関数を作る（自動販売機でわかる引数と `return`）
+
+`function 名前(引数) { ... }` と書くと、自分だけの関数を作れます。関数は **自動販売機** にたとえると仕組みがすっきり見えてきます。
+
+| 自販機での役割 | JavaScript での呼び方 | 下のコードとの対応 |
+| :--- | :--- | :--- |
+| 自動販売機そのもの | **関数** | `function buyDrink(...) { ... }` |
+| 入れるお金・押すボタン | **引数（ひきすう）** | `money`, `drinkName = "お水"`（`=` は省略時のデフォルト値） |
+| 取り出し口から出てくる飲み物 | **戻り値（`return`）** | `return \`\${drinkName}（おつり \${change}円）\`;` |
+
+:::note[`console.log` と `return` の違い]
+`console.log` は「コンソールに文字を表示するだけ」なのに対し、**`return` は結果を呼び出し元へ手渡して、そこで関数の処理を終了します**（そのため `const myDrink = buyDrink(...)` のように変数で受け取ってあとで使えます）。下のコードでは、お金が足りないときに最初の `if` の中の `return` で処理を終わらせています。
+:::
+
+<Playground title="自動販売機を関数で作ってみよう（引数・return）" js={fnVendingJs} />
+
+**いじってみよう**：`buyDrink(500, "メロンソーダ")` を追加して受け取ってみたり、自販機の価格 `150` を `120` に変えておつりが変わるのを確かめたりしてみましょう。
+
+## いろいろな関数の書き方（無名関数・アロー関数・暗黙リターン）
+
+JavaScript では、関数も数値や文字列と同じように「値」として変数に入れたり、別の関数へ渡したりできます。その際、`function` の後ろに名前を書くかどうかは自由です。
+
+- **無名関数**：`function (name) { ... }` や `(name) => { ... }` のように名前を省いてその場に書く関数を **無名関数** と呼びます。一見特殊な構文に見えますが、「名前を省略して書いているだけ」で、中身は普通の関数です。
+- **アロー関数（`=>`）**：`function` の代わりに矢印 `=>` を使ってすっきり書ける記法です。
+- **暗黙リターン（`(n) => n * 2`）**：アロー関数で `{ }` を書かずに式を 1 つだけ書いた場合、**その計算結果が自動的に `return` されます**（`return` キーワードを省略できます）。
+
+<Playground title="function・無名関数・アロー関数を比べる" js={fnArrowJs} />
+
+## 重要：関数は「手順書」として別の関数に渡せる！
+
+JavaScript で特によく出てくるのが、**「関数そのものを、別の関数の引数に渡す」** という使い方です（渡される側の関数を **コールバック関数** と呼びます）。
+
+これは、誰かに「これを3回やってね」と頼むときに、**「1回ごとに何をやるか書いた手順書（＝関数）」を一緒に渡す** イメージです。
+
+たとえば今後の章では、次のような「手順書を渡すコード」が何度も登場します：
+
+- 配列の絞り込み：`scores.filter((s) => s >= 70)`（「70点以上だけ残してね」という**手順書**を渡している）
+- ボタンクリック：`button.addEventListener("click", () => { ... })`（「押されたらこれをしてね」という**手順書**を渡している）
+
+ここで大事なのは、**渡すのは「関数（手順書）」なら何でもよい**ということです。`function 名前() { ... }` と名前付きで書いても、名前のない `function () { ... }` やアロー関数 `() => { ... }` で書いても渡せます。
+
+:::note[`function` とアロー関数の違いについて]
+厳密には `function` とアロー関数には細かな違いがありますが、このチュートリアルの範囲ではどちらも同じように使えると考えて問題ありません。
+:::
+
+<Playground title="「手順書（関数）」を引数として渡してみよう（コールバック）" js={fnCallbackJs} />
+
+**いじってみよう**：`executeTask(3, ...)` の `3` を `5` に変えたり、あらかじめ ``const clap = (step) => console.log(`${step}回目: パチパチ！`);`` と手順書に名前をつけてから `executeTask(3, clap);` と渡してみたりしましょう！
+
+## 変数のスコープ（使える範囲）
+
+変数には「どこから使えるか」という有効範囲（**スコープ**）があります。**「家じゅうで使える Wi-Fi（関数の外側）」と「自分の個室の中だけで使う秘密の日記（関数や `{ }` ブロックの中）」** にたとえるとイメージしやすいです。
+
+- **関数の外側** に置いた変数（`homeWifi`）：外からも関数の中からも使えます。
+- **関数や `{ }` ブロックの中** に置いた変数（`secretDiary`）：その中だけで使え、外からは使えません。
+
+別の場所の変数と名前がぶつかって壊れるのを防ぐための仕組みです。
+
+<Playground title="変数のスコープ（使える範囲）を確かめる" js={fnScopeJs} />
+
+:::tip[第5章のミニチャレンジ]
+「年齢を受け取って、20歳以上なら `"大人"`、そうでなければ `"未成年"` を `return` する関数 `checkAge(age)`」を作って、`console.log(checkAge(18))` と `console.log(checkAge(25))` で結果を確かめてみましょう。
+:::

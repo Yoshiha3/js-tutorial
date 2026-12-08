@@ -1,0 +1,472 @@
+---
+title: 10. ミニアプリを作ろう
+description: これまでに学んだ変数・条件分岐・関数・配列・DOM・イベントを組み合わせて、動くミニアプリを仕上げましょう。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const miniCounterHtml = `<div class="counter-app">
+  <div id="count" class="count-num">0</div>
+  <div class="controls">
+    <button id="dec-btn">-1</button>
+    <button id="reset-btn">リセット</button>
+    <button id="inc-btn">+1</button>
+  </div>
+  <p id="hint" class="hint">ボタンを押して数を変えてみよう</p>
+</div>`;
+
+export const miniCounterCss = `.counter-app {
+  text-align: center;
+}
+.count-num {
+  font-size: 40px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+.count-num.is-positive {
+  color: #16a34a;
+}
+.count-num.is-negative {
+  color: #dc2626;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}`;
+
+export const miniCounterJs = `// --- 1. アプリの状態（画面のもとになるデータ） ---
+// 現在のカウント数を変数で持っておく
+let count = 0;
+
+// --- 2. 操作したい HTML 要素を取得 ---
+const countEl = document.querySelector("#count");
+const hintEl = document.querySelector("#hint");
+
+// --- 3. 現在のデータ（count）に合わせて画面を最新状態に描き直す関数 ---
+function render() {
+  // String(count) で数値を文字列にして画面に表示する
+  countEl.textContent = String(count);
+
+  // count の符号に応じて、緑色・赤色の CSS クラスを付け外しする
+  countEl.classList.toggle("is-positive", count > 0);
+  countEl.classList.toggle("is-negative", count < 0);
+
+  // count の値に応じて案内メッセージを切り替える
+  if (count === 0) {
+    hintEl.textContent = "ちょうど 0 です";
+  } else if (count >= 10) {
+    hintEl.textContent = "10以上に到達しました！";
+  } else if (count > 0) {
+    hintEl.textContent = "プラスの値です";
+  } else {
+    hintEl.textContent = "マイナスの値です";
+  }
+}
+
+// --- 4. 各ボタンにクリック時の処理（関数）を登録する ---
+// ボタンを押したら「データを変える → render() で画面を更新」の流れに統一すると管理しやすい
+document.querySelector("#inc-btn").addEventListener("click", () => {
+  count += 1;
+  render();
+});
+
+document.querySelector("#dec-btn").addEventListener("click", () => {
+  count -= 1;
+  render();
+});
+
+document.querySelector("#reset-btn").addEventListener("click", () => {
+  count = 0;
+  render();
+});
+
+// --- 5. 最初に 1 回だけ描画して初期表示をそろえる ---
+render();`;
+
+export const miniTodoHtml = `<div class="todo-app">
+  <div class="input-row">
+    <input id="todo-input" type="text" placeholder="やることを入力して Enter か追加..." />
+    <button id="add-btn">追加</button>
+  </div>
+  <p id="summary" class="summary"></p>
+  <ul id="todo-list" class="todo-list"></ul>
+</div>`;
+
+export const miniTodoCss = `.todo-app {
+  max-width: 420px;
+}
+.input-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#todo-input {
+  flex: 1;
+}
+#add-btn {
+  background: #2563eb;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+.summary {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #475569;
+}
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.todo-label {
+  cursor: pointer;
+  flex: 1;
+}
+.todo-item.is-done .todo-label {
+  text-decoration: line-through;
+  color: #94a3b8;
+}
+.del-btn {
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #dc2626;
+}`;
+
+export const miniTodoJs = `// --- 1. アプリの状態（画面のもとになるデータ） ---
+// タスク一覧を「オブジェクトの配列」として管理する
+let todos = [
+  { id: 1, text: "JavaScript の基本文法を学ぶ", done: true },
+  { id: 2, text: "ToDo アプリにタスクを追加してみる", done: false },
+];
+// 新しく追加するタスクに重複しない番号を振るためのカウンタ
+let nextId = 3;
+
+// --- 2. 操作したい HTML 要素を取得 ---
+const input = document.querySelector("#todo-input");
+const addBtn = document.querySelector("#add-btn");
+const listEl = document.querySelector("#todo-list");
+const summaryEl = document.querySelector("#summary");
+
+// --- 3. todos 配列の内容から <ul> の中身をすべて作り直す関数 ---
+function render() {
+  // いったんリストの中身を空にしてから作り直す（重複を防ぐ）
+  listEl.textContent = "";
+
+  // filter で「done が false（未完了）」の件数を数える
+  const remaining = todos.filter((t) => !t.done).length;
+  summaryEl.textContent = \`全 \${todos.length} 件 / 未完了 \${remaining} 件\`;
+
+  // 配列のタスクを 1 件ずつ <li> 要素にして画面へ追加する
+  for (const todo of todos) {
+    const li = document.createElement("li");
+
+    // 完了済みなら "is-done" クラスを追加して取り消し線を引く
+    li.classList.add("todo-item");
+    if (todo.done) {
+      li.classList.add("is-done");
+    }
+
+    // タスク名を表示する <span> を作る
+    const label = document.createElement("span");
+    label.classList.add("todo-label");
+    if (todo.done) {
+      label.textContent = \`✓ \${todo.text}\`;
+    } else {
+      label.textContent = \`○ \${todo.text}\`;
+    }
+
+    // タスク名をクリックしたら完了／未完了を反転して再描画する
+    label.addEventListener("click", () => {
+      todo.done = !todo.done;
+      render();
+    });
+
+    // 削除ボタンを作る
+    const delBtn = document.createElement("button");
+    delBtn.classList.add("del-btn");
+    delBtn.textContent = "削除";
+
+    // 削除ボタンを押したら「この id 以外のタスクだけ残す」で配列を更新する
+    delBtn.addEventListener("click", () => {
+      todos = todos.filter((t) => t.id !== todo.id);
+      render();
+    });
+
+    // <li> の中にタスク名と削除ボタンを入れ、最後に <ul> へ追加する
+    li.appendChild(label);
+    li.appendChild(delBtn);
+    listEl.appendChild(li);
+  }
+}
+
+// --- 4. 入力欄の文字を新しいタスクとして追加する関数 ---
+function addTodo() {
+  const text = input.value.trim();
+
+  // 空文字なら追加せずに終了する
+  if (text === "") {
+    return;
+  }
+
+  // 配列の末尾に新しいタスクオブジェクトを追加する
+  todos.push({ id: nextId, text: text, done: false });
+  nextId += 1;
+
+  // 入力欄を空に戻し、画面を再描画する
+  input.value = "";
+  render();
+}
+
+// --- 5. イベントを登録する ---
+// 「追加」ボタンクリックで addTodo 関数を実行
+addBtn.addEventListener("click", addTodo);
+
+// 入力欄でキーボードが押されたとき（"keydown"）、Enter キーなら追加する
+input.addEventListener("keydown", (event) => {
+  // 日本語入力の変換確定の Enter では追加しない
+  if (event.isComposing) {
+    return;
+  }
+  if (event.key === "Enter") {
+    addTodo();
+  }
+});
+
+// --- 6. 初回描画 ---
+render();`;
+
+export const miniGameHtml = `<div class="game-header">
+  <span id="game-score" class="score-badge">スコア: 0</span>
+  <button id="game-reset">リセット</button>
+</div>
+<canvas id="target-game" width="320" height="170"></canvas>
+<p id="game-msg" class="game-msg">動く赤い的をクリックして当てよう！</p>`;
+
+export const miniGameCss = `.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 320px;
+  margin-bottom: 8px;
+}
+.score-badge {
+  font-weight: bold;
+  font-size: 16px;
+  color: #0f172a;
+}
+#target-game {
+  display: block;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #0f172a;
+  cursor: crosshair;
+}
+.game-msg {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #475569;
+}`;
+
+export const miniGameJs = `const canvas = document.querySelector("#target-game");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.querySelector("#game-score");
+const msgEl = document.querySelector("#game-msg");
+const resetBtn = document.querySelector("#game-reset");
+
+// --- 1. ゲームの状態（スコアと的のデータ） ---
+let score = 0;
+const target = {
+  x: 160,
+  y: 85,
+  radius: 22,
+  vx: 2.2,
+  vy: 1.7,
+};
+
+// 的をランダムな位置に配置する関数（Math.random() は 0以上1未満の乱数）
+function moveTargetRandomly() {
+  const pad = target.radius + 8;
+  target.x = pad + Math.random() * (canvas.width - pad * 2);
+  target.y = pad + Math.random() * (canvas.height - pad * 2);
+}
+
+// --- 2. クリック時の当たり判定 ---
+canvas.addEventListener("click", (event) => {
+  const rect = canvas.getBoundingClientRect();
+  const clickX = event.clientX - rect.left;
+  const clickY = event.clientY - rect.top;
+
+  // 2点間の距離（クリック位置と的の中心の離れ具合）を求める
+  const distance = Math.hypot(clickX - target.x, clickY - target.y);
+
+  if (distance <= target.radius) {
+    // 的の半径以内なら命中！
+    score += 1;
+    scoreEl.textContent = \`スコア: \${score}\`;
+    msgEl.textContent = \`命中！現在 \${score} 点（スピードアップ！）\`;
+
+    // 少しずつスピードを上げてゲーム性を出す（*= は target.vx = target.vx * 1.08 と同じ）
+    target.vx *= 1.08;
+    target.vy *= 1.08;
+    moveTargetRandomly();
+    console.log("ヒット！スコア:", score);
+  } else {
+    msgEl.textContent = "おしい！もう少し中心をねらってみよう";
+  }
+});
+
+// --- 3. リセットボタン ---
+resetBtn.addEventListener("click", () => {
+  score = 0;
+  target.vx = 2.2;
+  target.vy = 1.7;
+  moveTargetRandomly();
+  scoreEl.textContent = "スコア: 0";
+  msgEl.textContent = "リセットしました！動く赤い的をクリックしよう";
+});
+
+// --- 4. アニメーションループ（毎フレーム更新・描画） ---
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 位置を進めて壁で跳ね返す
+  target.x += target.vx;
+  target.y += target.vy;
+
+  if (target.x - target.radius < 0 || target.x + target.radius > canvas.width) {
+    target.vx = -target.vx;
+  }
+  if (target.y - target.radius < 0 || target.y + target.radius > canvas.height) {
+    target.vy = -target.vy;
+  }
+
+  // 外側の赤い円
+  ctx.beginPath();
+  ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#ef4444";
+  ctx.fill();
+
+  // 内側の白い円（的らしさを出す）
+  ctx.beginPath();
+  ctx.arc(target.x, target.y, target.radius * 0.45, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  // 次の画面更新タイミングでもう一度 loop 関数を呼ぶように予約する
+  requestAnimationFrame(loop);
+}
+
+// 最初の 1 回を呼び出してアニメーションループを開始
+loop();`;
+
+最終章では、これまでに学んだ知識をすべて組み合わせて、実用的なミニアプリと Canvas ミニゲームを動かしながら仕組みを読み解きましょう。コード内のコメントを上から順に追うと、アプリ全体の設計パターンが見えてきます。
+
+## ミニアプリ 1：カウンターアプリ
+
+**使っている知識**：変数（`let`）、関数、条件分岐（`if`）、DOM 操作（`textContent` / `classList.toggle`）、`click` イベント
+
+まずは **「▶ 実行」** を押して、`+1` / `-1` / `リセット` ボタンを押してみましょう。
+
+<Playground
+  title="ミニカウンターアプリ"
+  previewHeight={190}
+  html={miniCounterHtml}
+  css={miniCounterCss}
+  js={miniCounterJs}
+/>
+
+**改造チャレンジ**：`HTML` タブに `<button id="plus5-btn">+5</button>` を足し、`JS` タブにクリック処理を追加してみましょう！
+
+## ミニアプリ 2：シンプル ToDo リスト
+
+**使っている知識**：配列＋オブジェクト、関数、`for...of` ループ、`filter`、DOM 要素生成（`createElement` / `appendChild`）、`click`・`keydown` イベント
+
+**「まずデータ（`todos` 配列）を更新してから、`render()` 関数で画面を丸ごと描き直す」**という設計パターンは、React や Vue などのモダン開発にもそのままつながる大切な考え方です。
+
+<Playground
+  title="シンプル ToDo リスト"
+  previewHeight={260}
+  html={miniTodoHtml}
+  css={miniTodoCss}
+  js={miniTodoJs}
+/>
+
+**改造チャレンジ**：完了したタスクだけをまとめて消す「完了済みを削除」ボタンを追加してみましょう（ヒント：`todos = todos.filter((t) => !t.done); render();`）。
+
+## ミニアプリ 3：Canvas まと当てゲーム
+
+**使っている知識**：オブジェクト、関数、条件分岐、DOM 操作、クリックイベント、第9章の Canvas 描画と `requestAnimationFrame`
+
+第9章の「跳ね返るボール」「クリック座標の取得」「`requestAnimationFrame` によるアニメーション」を組み合わせると、遊べるミニゲームになります！まずは **「▶ 実行」** を押して、動く赤い的をクリックしてみましょう。
+
+なお、的をランダムな位置に動かす **`Math.random()`**（0 以上 1 未満の乱数）と、クリック位置と的の中心までの距離を求める **`Math.hypot()`** は JavaScript 標準の数学関数です。
+
+<Playground
+  title="Canvas まと当てミニゲーム"
+  previewHeight={255}
+  html={miniGameHtml}
+  css={miniGameCss}
+  js={miniGameJs}
+/>
+
+**改造チャレンジ**：`target.radius` を `15` にして難易度を上げたり、スコアが `5` 点以上になったら的の色を `"#facc15"`（金色）に変えたりしてみましょう！
+
+## おめでとうございます！次のステップへ
+
+全 10 章のチュートリアルを完走しました！ここまでの知識があれば、簡単なツールやミニゲームを自分の手で作れる土台がしっかり身についています。
+
+### 1. 自分のパソコンで動かしてみよう
+
+このサイトのサンドボックスを卒業して、自分の PC で JavaScript を動かすのはとても簡単です。適当なフォルダに `index.html` という名前で次のファイルを作り、ブラウザにドラッグ＆ドロップして開いてみてください。
+
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>はじめての自作ページ</title>
+</head>
+<body>
+  <h1 id="title">こんにちは！</h1>
+  <button id="btn">押してみよう</button>
+
+  <script>
+    const btn = document.querySelector("#btn");
+    btn.addEventListener("click", () => {
+      console.log("ボタンが押されました！");
+      document.querySelector("#title").textContent = "JSが動きました！";
+    });
+  </script>
+</body>
+</html>
+```
+
+ブラウザ上で **`F12` キー**（Mac は **`Cmd + Option + I`**、または右クリック →「検証」）を押して **「Console（コンソール）」タブ** を開くと、このサイトと同じように `console.log` の結果やエラーメッセージを確認できます。
+
+### 2. 次に学ぶと世界が広がるテーマ
+
+- **データの保存（`localStorage`）**：ToDo リストの内容をブラウザに保存し、ページを再読み込みしても消えないようにする。
+- **非同期処理と API 通信（`fetch` / `async`・`await`）**：外部の Web サービスから天気や画像などのデータを取得して画面に表示する。
+- **さらに本格的な開発へ**：型安全に書ける **TypeScript** や、ToDo アプリで触れた「状態から画面を描く」考え方を強力に支える **React / Vue / Astro** などのフレームワーク。
+
+各章の実行枠は何度でも自由に書き換えて実験できるので、思いついたアイデアや改造を楽しみながら JavaScript に慣れていってください！

@@ -1,0 +1,222 @@
+---
+title: 9. Canvasで図形と動きを描く
+description: ゲーム制作や図形描画に欠かせない HTML5 Canvas の基本（四角・円・文字の描画、アニメーションループ、クリック操作）を学びます。
+---
+
+import Playground from '../../../components/Playground.astro';
+
+export const canvasShapesHtml = `<!-- width と height で画用紙のサイズ（ピクセル）を決める -->
+<canvas id="screen" width="320" height="160"></canvas>`;
+
+export const canvasShapesCss = `#screen {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  display: block;
+  background: #f8fafc;
+}`;
+
+export const canvasShapesJs = `// 1. HTML から <canvas> 要素を取得する
+const canvas = document.querySelector("#screen");
+
+// 2. 2D 描画用の操作オブジェクト（コンテキスト）を受け取る
+const ctx = canvas.getContext("2d");
+
+// --- 四角形を描く: fillRect(x, y, 幅, 高さ) ---
+// 背景の空を描く（左上 0,0 から幅 320 × 高さ 160）
+ctx.fillStyle = "#e0f2fe";
+ctx.fillRect(0, 0, 320, 160);
+
+// 地面の四角形を描く
+ctx.fillStyle = "#86efac";
+ctx.fillRect(0, 120, 320, 40);
+
+// 赤い四角いブロックを描く
+ctx.fillStyle = "#ef4444";
+ctx.fillRect(40, 80, 40, 40);
+
+// --- 円を描く: arc(中心x, 中心y, 半径, 開始角度, 終了角度) ---
+// 終了角度に Math.PI * 2（360度ぶん）を渡すと丸い円になる
+ctx.beginPath();
+ctx.arc(250, 45, 22, 0, Math.PI * 2);
+ctx.fillStyle = "#facc15"; // 太陽の黄色
+ctx.fill();
+
+// --- 文字を描く: fillText(文字, x, y) ---
+ctx.fillStyle = "#0f172a";
+ctx.font = "bold 16px sans-serif";
+ctx.fillText("Hello Canvas!", 100, 50);`;
+
+export const canvasAnimHtml = `<canvas id="game" width="320" height="160"></canvas>`;
+
+export const canvasAnimCss = `#game {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  display: block;
+  background: #0f172a;
+}`;
+
+export const canvasAnimJs = `const canvas = document.querySelector("#game");
+const ctx = canvas.getContext("2d");
+
+// ボールの状態をオブジェクトで管理する（位置・半径・1コマあたりの移動量）
+const ball = {
+  x: 60,
+  y: 60,
+  radius: 14,
+  vx: 2.5, // 横方向のスピード
+  vy: 2.0, // 縦方向のスピード
+};
+
+// 1コマぶんの「計算」と「描画」を行う関数
+function draw() {
+  // 1. 前のコマの絵をすべて消す（消さないと軌跡が残る）
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 2. ボールの位置をスピードぶん進める
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+
+  // 3. 左右の壁に当たったら、横スピードの向きを反転（-1倍）させる
+  if (ball.x - ball.radius < 0 || ball.x + ball.radius > canvas.width) {
+    ball.vx = -ball.vx;
+  }
+
+  // 4. 上下の壁に当たったら、縦スピードの向きを反転させる
+  if (ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) {
+    ball.vy = -ball.vy;
+  }
+
+  // 5. 新しい位置にボールを描く
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fill();
+}
+
+// 20ミリ秒ごと（1秒間に約50回）に draw 関数を繰り返し実行する
+// （第5章で学んだ「関数を引数に渡す」仕組み！）
+setInterval(draw, 20);`;
+
+export const canvasClickHtml = `<p class="guide">キャンバスの中をクリックすると、そこへキャラクターが移動します！</p>
+<canvas id="stage" width="320" height="150"></canvas>`;
+
+export const canvasClickCss = `.guide {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #475569;
+}
+#stage {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  display: block;
+  background: #1e293b;
+  cursor: pointer;
+}`;
+
+export const canvasClickJs = `const canvas = document.querySelector("#stage");
+const ctx = canvas.getContext("2d");
+
+// プレイヤーの現在位置と、目指す目標位置
+let playerX = 160;
+let playerY = 75;
+let targetX = 160;
+let targetY = 75;
+
+// キャンバスがクリックされたとき、クリック座標を目標位置にセットする
+canvas.addEventListener("click", (event) => {
+  // キャンバスの画面上の位置（左上）を取得する
+  const rect = canvas.getBoundingClientRect();
+
+  // 画面全体のクリック座標からキャンバスの左上を引くと、キャンバス内の座標になる
+  targetX = event.clientX - rect.left;
+  targetY = event.clientY - rect.top;
+
+  console.log("移動先:", Math.floor(targetX), Math.floor(targetY));
+});
+
+function update() {
+  // 画面をクリア
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 目標位置に少しずつ近づける（残りの距離の 10% ずつ進むとなめらかに動く）
+  playerX += (targetX - playerX) * 0.1;
+  playerY += (targetY - playerY) * 0.1;
+
+  // 目標位置のマーカー（小さな白い円）
+  ctx.beginPath();
+  ctx.arc(targetX, targetY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.fill();
+
+  // プレイヤー本体（黄色い丸）
+  ctx.beginPath();
+  ctx.arc(playerX, playerY, 16, 0, Math.PI * 2);
+  ctx.fillStyle = "#facc15";
+  ctx.fill();
+
+  // 次の画面更新の直前にもう一度 update を呼ぶよう予約する
+  requestAnimationFrame(update);
+}
+
+// 最初の 1 回を呼び出してアニメーションを開始する
+update();`;
+
+第7〜8章ではボタンや文字などの HTML 部品（DOM）を動かしました。この章ではもうひとつの画面表現として、JavaScript で自由に図形や絵を描ける **「プログラム用の画用紙」`<canvas>`** を学びます。アクションゲーム・シューティング・グラフ描画などに大活躍し、次の第10章ではミニゲーム制作にも活かします。
+
+## Canvas の座標と基本図形（四角・円・文字）
+
+Canvas の座標は **左上が `(0, 0)`** です。右に行くほど `x` が増え、下に行くほど `y` が増えます。
+
+描画するときは、まず `canvas.getContext("2d")` で 2D 描画用の操作オブジェクト（慣例で `ctx` という変数名にします）を受け取り、色を決めてから図形を描きます。
+
+<Playground
+  title="Canvas に四角・円・文字を描いてみよう"
+  previewHeight={200}
+  html={canvasShapesHtml}
+  css={canvasShapesCss}
+  js={canvasShapesJs}
+/>
+
+**いじってみよう**：赤いブロックの `fillRect(40, 80, 40, 40)` の数字を変えて、位置や大きさがどう変わるか確かめてみましょう。
+
+:::note[円を描くときの `Math.PI * 2` って？]
+Canvas の角度は「ラジアン」という単位で指定するため、1 周（360度）が `Math.PI * 2`（円周率 × 2）になります。最初は**「丸を描くときは `0, Math.PI * 2` と書くおまじない」**と覚えておけば十分です。
+:::
+
+## アニメーションの基本：`setInterval`
+
+パラパラ漫画のように画面を動かすには、**「画面を消す → 位置を少し動かす → 描き直す」** という処理を短い間隔で繰り返します。
+
+一番シンプルなのが **`setInterval(実行する関数, ミリ秒)`** です。たとえば `setInterval(draw, 20)` と書くと、20ミリ秒ごと（1秒間に約50回）に `draw` 関数を自動で呼び出してくれます。
+
+<Playground
+  title="跳ね返るボールのアニメーション"
+  previewHeight={200}
+  html={canvasAnimHtml}
+  css={canvasAnimCss}
+  js={canvasAnimJs}
+/>
+
+**いじってみよう**：`vx: 2.5` や `vy: 2.0` を大きくするとボールが速くなります。`ctx.clearRect(...)` の行を `//` でコメントアウトするとどうなるかも試してみましょう！
+
+## Canvas × イベント処理と `requestAnimationFrame`
+
+第8章で学んだ `addEventListener("click", ...)` を `<canvas>` に組み合わせると、ユーザーのクリックに反応するインタラクティブな動きが作れます。これがそのまま 2D ゲームの基礎になります。
+
+また、この例では `setInterval` の代わりに **`requestAnimationFrame(update)`** を使っています。`update` 関数の最後で自分自身をもう一度渡すことで、**「ブラウザが次の画面を描く直前に、また `update` を呼んでね」** と 1 コマずつ予約し続ける仕組みです。画面の更新周期に同期してなめらかに動き、別タブを見ているあいだは自動で止まるため、ゲームやアニメーション制作の定番になっています（第10章のミニゲームでも使います）。
+
+<Playground
+  title="クリックした場所へ動くキャラクター"
+  previewHeight={220}
+  html={canvasClickHtml}
+  css={canvasClickCss}
+  js={canvasClickJs}
+/>
+
+:::note[クリック座標の計算について]
+`canvas.getBoundingClientRect()` と `event.clientX - rect.left` は、「画面全体のクリック位置をキャンバス内の `(x, y)` 座標に変換する定番の決まり文句」です。ゲームを作るときはそのままコピーして使い回して OK です！
+:::
+
+:::tip[第9章のミニチャレンジ]
+上のコードで `0.1` の部分（近づく速さ）を `0.03` や `0.25` に変えたり、プレイヤーの円の半径 `16` や色 `"#facc15"` を変えたりして、動きの手触りがどう変わるか試してみましょう。
+:::

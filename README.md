@@ -2,6 +2,8 @@
 
 GitHub Pages で公開する、ブラウザ内隔離実行サンドボックス付きの JavaScript チュートリアルサイトです。
 
+公開URL: https://yoshiha3.github.io/js-tutorial/
+
 ## 特徴
 
 - **記事埋め込み型サンドボックス (`<Playground />`)**：全10章（基本文法・DOM・イベント・Canvas・ミニアプリ）の記事内で、動作するお手本コードをそのまま実行・改造でき、「リセット」でいつでも元に戻せます。
